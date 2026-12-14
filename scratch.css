@@ -1,0 +1,52 @@
+/* Original CSS for the scratch page: typography, spacing, colors and positioning. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 18px; }
+body { margin: 0; background-color: #e9ecee; color: #202225; font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.65; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid #b48b45; outline-offset: 3px; }
+.topbar { background: #18191a; color: #f6f6f5; padding: 16px max(20px, calc((100vw - 1120px)/2)); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.topbar a { font-size: 14px; text-decoration: none; font-weight: 700; }
+.topbar nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.topbar a:hover { text-decoration: underline; }
+.hero { background: #242628; color: #fff; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; min-height: 400px; }
+.hero-copy { padding: 48px 38px 50px max(24px, calc((100vw - 1120px)/2)); align-self: center; }
+.kicker { color: #bec7ce; letter-spacing: .13em; text-transform: uppercase; font-size: 12px; font-weight: bold; margin: 0 0 18px; }
+h1 { font-size: clamp(3rem, 7vw, 6rem); line-height: .98; margin: 0 0 22px; letter-spacing: -.055em; }
+.hero-copy > p:not(.kicker) { max-width: 420px; color: #e0e3e5; }
+.hero-photo { width: 100%; height: 100%; min-height: 400px; object-fit: cover; object-position: center; }
+.primary { display: inline-block; text-decoration: none; font-weight: bold; background: #d8dde1; color: #141618; padding: 12px 20px; border-radius: 3px; white-space: nowrap; }
+.primary:hover { background: white; }
+.championships { background: #131516; color: white; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 18px max(24px, calc((100vw - 1120px)/2)); }
+.championships span { color: #b7c0c8; font-size: 14px; }
+.championships strong { font-size: 21px; letter-spacing: -.03em; }
+.main-content { max-width: 1120px; margin: auto; padding: 32px 22px; }
+.section { background: #fff; border: 1px solid #cdd3d7; margin-bottom: 22px; padding: 28px 34px; }
+.section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 2px solid #dadde0; padding-bottom: 12px; margin-bottom: 18px; }
+h2 { font-size: clamp(1.45rem, 3.2vw, 2rem); line-height: 1.2; margin: 0; letter-spacing: -.04em; }
+.section-title span { font-size: 13px; color: #61686e; }
+.history-list { padding-left: 25px; }
+.history-list > li { padding: 8px 0; }
+.history-list ul { padding-left: 24px; }
+.video-frame { position: relative; width: 100%; aspect-ratio: 16/9; background: #242628; }
+.video-frame iframe { border: 0; position: absolute; inset: 0; width: 100%; height: 100%; }
+.tableau-frame { background: #f5f5f5; width: 100%; min-height: 680px; }
+.tableau-frame iframe { width: 100%; height: 740px; border: 0; display: block; }
+.source { color: #5b6064; font-size: 14px; }
+.source a { color: #364f69; }
+.app-callout { background: #242628; color: #fff; padding: 28px 34px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.app-callout p { margin: 8px 0 0; color: #d8dde1; }
+footer { display: flex; justify-content: space-between; gap: 15px; padding: 20px max(24px, calc((100vw - 1120px)/2)); color: #4c5257; font-size: 14px; }
+@media(max-width: 760px) {
+ .topbar { display: block; }
+ .topbar nav { margin-top: 8px; gap: 7px 14px; }
+ .hero { grid-template-columns: 1fr; }
+ .hero-copy { padding: 40px 24px; }
+ .hero-photo { min-height: 220px; max-height: 300px; }
+ .championships span { flex-basis: 100%; }
+ .main-content { padding: 18px 12px; }
+ .section { padding: 20px 18px; }
+ .section-title { display: block; }
+ .section-title span { display: block; margin-top: 6px; }
+ .tableau-frame iframe { height: 700px; }
+ .app-callout { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+}

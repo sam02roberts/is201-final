@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky Sprint | Arcade</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#101c28;color:#f2f9f8;font:16px/1.5 system-ui,sans-serif;display:flex;flex-direction:column}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;max-width:1000px;width:100%;margin:0 auto}
+  header a{color:#bfd6d7;text-decoration:none;font-size:14px;font-weight:600}
+  header a:hover{text-decoration:underline}
+  .brand{font-size:18px;letter-spacing:.12em;font-weight:800;color:#fff}
+  main{width:min(860px,100%);margin:auto;padding:10px 20px 22px}
+  .hud{display:flex;gap:18px;justify-content:space-between;align-items:center;padding:10px 0}
+  .numbers{display:flex;gap:26px}.score-label{display:block;color:#87adb3;font-size:12px;text-transform:uppercase;letter-spacing:.1em}.score{font-size:25px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}
+  .stage{position:relative;overflow:hidden;border-radius:14px;background:#276777;border:2px solid #496c7c;box-shadow:0 16px 40px #0610186b}
+  canvas{width:100%;height:auto;display:block;touch-action:none}
+  .overlay{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center;background:#0b233a66;backdrop-filter:blur(2px)}
+  .overlay[hidden]{display:none}
+  .panel{padding:22px 28px 27px;border:1px solid #9bd0d580;border-radius:12px;background:#102938ed;box-shadow:0 8px 30px #0b1b2c90;max-width:390px}
+  h1{font-size:clamp(30px,6vw,48px);line-height:1.05;margin:0 0 14px;letter-spacing:-.045em} .panel p{margin:0 0 20px;color:#b9dade;font-size:15px}
+  button{cursor:pointer;border:1px solid #638b94;border-radius:7px;background:#203e4c;color:white;font:700 14px system-ui;padding:11px 17px;touch-action:manipulation}
+  button:hover{background:#315463}button:focus-visible,a:focus-visible{outline:3px solid #ffcf67;outline-offset:3px}
+  .panel button{background:#ffc76b;color:#163345;border:0;font-size:16px;min-width:150px}
+  .panel button:hover{background:#ffe09c}
+  .bottom{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 0;color:#b5c9d3;font-size:14px}
+  kbd{padding:3px 9px;border:1px solid #6c8c9b;border-radius:4px;background:#203745;color:#fff;font-family:inherit;font-weight:700}
+  .level{font-weight:700;color:#ffd38b;font-size:14px}
+  @media(max-width:550px){header{padding:12px 14px}main{padding:6px 10px 18px}.panel{padding:14px 16px}.panel p{font-size:13px;margin-bottom:10px}.panel h1{font-size:30px}.panel button{font-size:14px;padding:9px 12px}.numbers{gap:14px}.bottom{font-size:12px}.stage{border-radius:8px}}
+</style>
+</head>
+<body>
+<header><span class="brand">SKY SPRINT</span><a href="scratch.html">Back to Spurs page</a></header>
+<main>
+  <div class="hud">
+    <div class="numbers"><div><span class="score-label">Score</span><span class="score" id="score">0</span></div><div><span class="score-label">Best</span><span class="score" id="best">0</span></div></div>
+    <div class="level" id="level">Level 1</div>
+  </div>
+  <div class="stage">
+    <canvas id="field" width="800" height="470" aria-label="Sky Sprint game field. Press space or tap to fly.">Your browser does not support canvas.</canvas>
+    <div class="overlay" id="overlay">
+      <div class="panel">
+        <h1 id="headline">Sky Sprint</h1>
+        <p id="message">Guide a little golden bird through the floating canyon. Press space or tap to fly upward. Avoid the cliffs!</p>
+        <button id="start" type="button">Start flight</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom"><span><kbd>Space</kbd> or tap to fly · <kbd>P</kbd> to pause</span><div><button id="pause" type="button">Pause</button> <button id="restart" type="button">Restart</button></div></div>
+</main>
+<script>
+// Original one-page game. All drawings are made in Canvas; no borrowed sprites.
+const canvas = document.getElementById('field'), ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best'), levelEl = document.getElementById('level');
+const overlay = document.getElementById('overlay'), headline = document.getElementById('headline'), message = document.getElementById('message'), startBtn = document.getElementById('start'), pauseBtn = document.getElementById('pause');
+let bird, gates, score = 0, best = 0, level = 1, state = 'ready', elapsed = 0, lastTime = 0, distance = 0;
+try { best = Number(localStorage.getItem('sky-sprint-high-score')) || 0; } catch(e){}
+bestEl.textContent = best;
+function reset(){
+  bird = {x:155,y:H/2,vy:0,r:13};
+  gates = [];
+  score=0; level=1; elapsed=0; distance=0;
+  updateHud();
+}
+function updateHud(){scoreEl.textContent=score;bestEl.textContent=best;levelEl.textContent='Level '+level;}
+function showOverlay(title,body,button){headline.textContent=title;message.textContent=body;startBtn.textContent=button;overlay.hidden=false;}
+function begin(){reset();state='running';overlay.hidden=true;pauseBtn.textContent='Pause';bird.vy=-275;addGate(690);}
+function flap(){if(state==='ready'||state==='over'){begin();return;}if(state==='paused'){togglePause();return;}bird.vy=-275;}
+function stop(){
+  state='over';
+  if(score>best){best=score;try{localStorage.setItem('sky-sprint-high-score',String(best));}catch(e){}}
+  updateHud();
+  showOverlay('Flight over','Score: '+score+' · Best: '+best+'. Ready for another run?','Try again');
+}
+function togglePause(){
+  if(state==='running'){state='paused';pauseBtn.textContent='Resume';showOverlay('Paused','Take a breather. Resume when you are ready.','Resume flight');}
+  else if(state==='paused'){state='running';pauseBtn.textContent='Pause';overlay.hidden=true;}
+}
+function addGate(x){
+  const gap = Math.max(126,182-(level-1)*7);
+  const center=gap/2+55+Math.random()*(H-gap-110);
+  gates.push({x,w:61,top:center-gap/2,bottom:center+gap/2,passed:false});
+}
+function update(dt){
+  elapsed += dt;
+  const speed = 190 + Math.min(level-1,18)*13;
+  distance += dt*speed;
+  // Gravity pulls the bird down; a flap resets its upward velocity.
+  bird.vy += 800*dt; bird.y += bird.vy*dt;
+  if(bird.y-bird.r<0 || bird.y+bird.r>H){stop();return;}
+  const last=gates[gates.length-1];
+  if(!last||last.x < W-280) addGate(W+20);
+  for(const gate of gates){
+    gate.x -= speed*dt;
+    // Collision with either cliff, using the bird's circular hitbox.
+    if(bird.x+bird.r>gate.x && bird.x-bird.r<gate.x+gate.w &&
+        (bird.y-bird.r<gate.top||bird.y+bird.r>gate.bottom)){stop();return;}
+    if(!gate.passed&&gate.x+gate.w<bird.x-bird.r){gate.passed=true;score++;level=1+Math.floor(score/5);if(score>best){best=score;try{localStorage.setItem('sky-sprint-high-score',String(best));}catch(e){}}updateHud();}
+  }
+  gates=gates.filter(gate=>gate.x+gate.w>-10);
+}
+function mountain(offset,base,height,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=-200;x<=W+220;x+=100){let xx=x-offset;let p=Math.floor(x/100);ctx.lineTo(xx,base-((p%2===0)?height:height*.23));}
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+}
+function drawBackground(){
+  let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#183b59');sky.addColorStop(.58,'#4197a0');sky.addColorStop(1,'#a9d5bd');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffe0a4';ctx.beginPath();ctx.arc(640,95,42,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f3ece147';for(let i=0;i<5;i++){let x=((i*185+100-distance*.14)%(W+160)+W+160)%(W+160)-75;let y=70+(i%3)*38;ctx.beginPath();ctx.ellipse(x,y,65,12,0,0,Math.PI*2);ctx.ellipse(x+24,y-12,38,14,0,0,Math.PI*2);ctx.fill();}
+  mountain((distance*.12)%200,400,152,'#467c87');mountain((distance*.26)%200,470,131,'#346573');
+  ctx.fillStyle='#1a4553';ctx.fillRect(0,H-8,W,8);
+}
+function cliff(x,y,w,h,flip){
+  if(h<=0)return;
+  const top=flip?y+h:y, inner=flip?top-10:top+10;
+  ctx.fillStyle='#214952';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='#2d6570';ctx.fillRect(x+5,y,w-10,h);
+  ctx.fillStyle='#7de0c4';ctx.fillRect(x,flip?top-8:top,w,8);
+  ctx.fillStyle='#183c4a';ctx.beginPath();
+  const end=flip?y:y+h;ctx.moveTo(x+10,inner);ctx.lineTo(x+25,(inner+end)/2);ctx.lineTo(x+18,end);ctx.lineTo(x+44,end);ctx.lineTo(x+50,inner);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#a2e8c5';ctx.fillRect(x+5,flip?top-4:top,w-10,3);
+}
+function drawBird(){
+  ctx.save();ctx.translate(bird.x,bird.y);ctx.rotate(Math.max(-.35,Math.min(.65,bird.vy/550)));
+  ctx.fillStyle='#edaa4e';ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(-26,-9);ctx.lineTo(-22,9);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f9cf75';ctx.beginPath();ctx.ellipse(0,0,18,13,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d98539';ctx.beginPath();ctx.ellipse(-6,Math.sin(elapsed*22)*5+3,10,7,-.18,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffad45';ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(26,4);ctx.lineTo(15,8);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f7f5e8';ctx.beginPath();ctx.arc(8,-4,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#152a38';ctx.beginPath();ctx.arc(10,-4,2.6,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+function render(){drawBackground();for(const gate of gates){cliff(gate.x,0,gate.w,gate.top,true);cliff(gate.x,gate.bottom,gate.w,H-gate.bottom,false);}drawBird();}
+function loop(t){const dt=Math.min((t-lastTime)/1000,.033)||0;lastTime=t;if(state==='running')update(dt);render();requestAnimationFrame(loop);}
+startBtn.addEventListener('click',()=>state==='paused'?togglePause():begin());
+pauseBtn.addEventListener('click',togglePause);
+document.getElementById('restart').addEventListener('click',begin);
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();flap();});
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)flap();}if(e.code==='KeyP'&&!e.repeat){e.preventDefault();togglePause();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')togglePause();});
+reset();render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

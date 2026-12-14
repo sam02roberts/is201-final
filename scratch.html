@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Silver &amp; Black | Spurs Fan Page</title>
+  <!-- This stylesheet is written from scratch, not from Bootstrap. -->
+  <link rel="stylesheet" href="scratch.css">
+</head>
+<body id="top">
+  <div class="topbar">
+    <a href="index.html">Sam Roberts | Résumé</a>
+    <nav aria-label="Fan page navigation"><a href="#history">History</a><a href="#video">Highlights</a><a href="#stats">Statistics</a><a href="game.html">Play Sky Sprint</a></nav>
+  </div>
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kicker">San Antonio basketball</p>
+      <h1>The Silver<br>&amp; Black.</h1>
+      <p>Five championships. A legacy of teamwork. A fan's look at the San Antonio Spurs.</p>
+      <!-- On-page anchor: href matches the ID on the statistics section. -->
+      <a class="primary" href="#stats">Explore the stats</a>
+    </div>
+    <img class="hero-photo" src="assets/basketball.jpg" alt="Basketball on a hardwood court in a dramatically lit arena">
+  </div>
+  <div class="championships">
+    <span>NBA championships</span>
+    <strong>1999</strong><strong>2003</strong><strong>2005</strong><strong>2007</strong><strong>2014</strong>
+  </div>
+  <div class="main-content">
+    <div class="section" id="history">
+      <div class="section-title"><h2>What makes the Spurs special</h2><span>Team history</span></div>
+      <p>As an NBA fan, I enjoy following the Spurs because of their team-first style, remarkable history, and the excitement of watching new players develop.</p>
+      <!-- Ordered list with unordered lists properly nested inside list items. -->
+      <ol class="history-list">
+        <li><strong>The championship era</strong>
+          <ul><li>Tim Duncan, David Robinson, and the 1999 title.</li><li>Duncan, Tony Parker, and Manu Ginóbili: the core of four later championship teams.</li><li>The 2014 championship team and its ball movement.</li></ul>
+        </li>
+        <li><strong>A culture of development</strong>
+          <ul><li>Player development and international scouting.</li><li>Sharing the ball and emphasizing team defense.</li></ul>
+        </li>
+        <li><strong>A new generation</strong>
+          <ul><li>Victor Wembanyama and the excitement of the Spurs' future.</li><li>Watching a young team build chemistry.</li></ul>
+        </li>
+      </ol>
+    </div>
+    <div class="section" id="video">
+      <div class="section-title"><h2>The beautiful game</h2><span>Video</span></div>
+      <p>Watch the NBA and Thinking Basketball break down the 2014 Spurs' brilliant offense.</p>
+      <div class="video-frame"><iframe src="https://www.youtube.com/embed/1KfizfLsj9Q" title="The Beautiful Game: 2014 Spurs in One Quarter" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <p class="source"><a href="https://www.youtube.com/watch?v=1KfizfLsj9Q" target="_blank" rel="noopener noreferrer">Watch on YouTube</a> · Official NBA channel</p>
+    </div>
+    <div class="section" id="stats">
+      <div class="section-title"><h2>NBA history through data</h2><span>Interactive visualization</span></div>
+      <p>Explore historical NBA statistics through this live Tableau Public dashboard. Hover over marks and use the available controls to investigate the data.</p>
+      <!-- True interactive Tableau embed; requires an internet connection. -->
+      <div class="tableau-frame"><iframe title="Historical NBA Dashboards by NBA Math" src="https://public.tableau.com/views/HistoricalNBADashboards/Dashboard1?:showVizHome=no&amp;:embed=yes&amp;:tabs=yes&amp;:toolbar=yes" loading="lazy" allowfullscreen></iframe></div>
+      <p class="source">Source: NBA Math · <a target="_blank" rel="noopener noreferrer" href="https://public.tableau.com/app/profile/nba.math5647/viz/HistoricalNBADashboards/Dashboard1">Open dashboard in Tableau Public</a></p>
+    </div>
+    <div class="app-callout">
+      <div><h2>Take a break with Sky Sprint.</h2><p>An original arcade game. Press space to fly through the floating obstacles.</p></div>
+      <a class="primary" href="game.html">Play the game</a>
+    </div>
+  </div>
+  <footer><a href="index.html">Back to professional website</a><a href="#top">Back to top</a></footer>
+</body>
+</html>
